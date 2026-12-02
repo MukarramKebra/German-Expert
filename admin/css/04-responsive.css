@@ -7,10 +7,14 @@
       .admin-badge{font-size:9px;padding:2px 7px;}
       .clock-txt{display:none;}
       .logout-btn{padding:5px 10px;font-size:11px;}
-      /* Tab bar: scrollable on mobile */
-      .tab-bar{padding:0 8px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;top:56px;}
-      .tab-bar::-webkit-scrollbar{display:none;}
-      .tab-btn{padding:12px 14px;font-size:11px;white-space:nowrap;flex-shrink:0;}
+      /* Tab bar: on phones/small tablets it WRAPS onto several rows so every
+         tab is on screen (it used to scroll sideways with the scrollbar
+         hidden, so the last tabs - Owner Controls - were simply invisible).
+         Not sticky here: a wrapped bar is ~4 rows tall and would eat the
+         screen while scrolling. */
+      .tab-bar{padding:4px 6px;overflow:visible;flex-wrap:wrap;gap:2px;position:static;}
+      .tab-btn{padding:10px 12px;font-size:11px;white-space:nowrap;flex:1 1 auto;justify-content:center;}
+      #tabOwner{margin-left:0!important;}
       /* Stats grid: 2 columns on small tablet, 1 on phone */
       .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
       .stat-card{padding:14px 16px;}
@@ -55,6 +59,6 @@
       /* Hide reload button on very small screens */
       .top-right .logout-btn:first-of-type{display:none;}
       .main{padding:10px;}
-      .tab-btn{padding:10px 12px;font-size:10px;}
+      .tab-btn{padding:9px 8px;font-size:10px;gap:5px;letter-spacing:.2px;}
     }
 
