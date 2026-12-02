@@ -109,3 +109,22 @@
    and flip the flag. */
 #tabOffers,
 #offersSection { display: none !important; }
+
+/* ── ORDERS TAB OFF (owner, 2026-12-02) ───────────────────────────────────
+   Matches ONLINE_ORDERING_ENABLED = false: nothing writes orders any more.
+   !important is required — switchTab()/resetAccountPermissions() in
+   admin/js/03-auth.js + 04-tabs-nav.js set tabOrders / ordersSection
+   display inline. The orders code, table and edge functions are intact.
+   RESTORE: delete this rule. */
+#tabOrders,
+#ordersSection { display: none !important; }
+
+/* ── OWNER TAB LAYOUT ─────────────────────────────────────────────────────
+   The cards used to sit in one 900px column in the middle of a ~1860px
+   page. Now they flow into as many columns as fit and the heading, team
+   accounts and action log span the full width. */
+.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px;align-items:start;}
+.owner-grid > .table-top,
+.owner-grid > .su-wide{grid-column:1 / -1;}
+.owner-grid > .su-card{margin-bottom:0;}
+@media(max-width:520px){.owner-grid{grid-template-columns:minmax(0,1fr);}}
