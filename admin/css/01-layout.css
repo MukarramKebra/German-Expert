@@ -78,7 +78,7 @@
        was the *page* that grew wider than the viewport, so anything below
        (e.g. the bulk-action bar after Select All) rendered off to the side
        of whatever horizontal scroll position the page happened to be at. */
-    .tab-bar{background:var(--bar);padding:0 28px;display:flex;gap:0;border-bottom:1px solid var(--steel);position:sticky;top:64px;z-index:99;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .tab-bar{background:var(--bar);padding:0 28px;display:flex;gap:0;border-bottom:1px solid var(--steel);position:sticky;top:64px;z-index:99;flex-wrap:wrap;}
     .tab-bar::-webkit-scrollbar{display:none;}
     .tab-btn{padding:14px 22px;font-size:13px;font-weight:700;color:#fff;background:none;border:none;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0;}
     .tab-btn:hover{color:#fff;}
@@ -123,6 +123,12 @@
    The cards used to sit in one 900px column in the middle of a ~1860px
    page. Now they flow into as many columns as fit and the heading, team
    accounts and action log span the full width. */
+/* Laptop widths: tighter tabs so all of them sit on one row where possible
+   (the bar wraps onto a second row below that instead of hiding tabs). */
+@media(min-width:769px) and (max-width:1600px){
+  .tab-bar{padding:0 12px;}
+  .tab-btn{padding:14px 12px;font-size:12px;gap:6px;letter-spacing:.3px;}
+}
 .owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px;align-items:start;}
 .owner-grid > .table-top,
 .owner-grid > .su-wide{grid-column:1 / -1;}
