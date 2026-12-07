@@ -285,10 +285,14 @@ function initHeroShowcase(HERO_CARS) {
       const lh = Math.round(lw / asp);
       const pad = Math.round(logoSz * 0.11);
       const lbottom = 34 - (Number(c.logoLift) || 0);
+      // 2026-12-07 (speed pass): only slide 0's logo ships with the page. The other seven were
+      // ~240 KB of coloured webp fetched BEFORE the LCP car on a cold phone; they carry data-href
+      // and hydrate() swaps it in together with the slide's car image.
+      const logoHref = i === 0 ? 'href' : 'data-href';
       const logoEl = logoSrc
         ? `<g class="ge-car-logo-g">` +
             `<rect class="ge-car-logo-plate" x="${vbW / 2 - lw / 2 - pad}" y="${lbottom - lh - 2 * pad}" width="${lw + 2 * pad}" height="${lh + 2 * pad}" rx="${Math.round(pad * 1.3)}" fill="#fff" />` +
-            `<image class="ge-car-logo" href="${esc(logoSrc)}" x="${vbW / 2 - lw / 2}" y="${lbottom - lh - pad}" width="${lw}" height="${lh}" preserveAspectRatio="xMidYMid meet" />` +
+            `<image class="ge-car-logo" ${logoHref}="${esc(logoSrc)}" x="${vbW / 2 - lw / 2}" y="${lbottom - lh - pad}" width="${lw}" height="${lh}" preserveAspectRatio="xMidYMid meet" />` +
           `</g>`
         : '';
       const badge = !badgeText ? '' : `
@@ -472,6 +476,10 @@ function initHeroShowcase(HERO_CARS) {
         img.setAttribute('src', img.getAttribute('data-src'));
         img.removeAttribute('data-src');
       });
+      f.querySelectorAll('image[data-href]').forEach(im => {
+        im.setAttribute('href', im.getAttribute('data-href'));
+        im.removeAttribute('data-href');
+      });
       paintMask(f);
     }
 
@@ -577,7 +585,12 @@ function initHeroShowcase(HERO_CARS) {
       // At 0.7s per car the rotation reaches every slide within a few seconds,
       // so warming only slide 2 left the rest blank when their turn came. Warm
       // them all, still only once the page is idle (they total well under 1 MB).
-      const warm = () => figs.forEach((_, i) => hydrate(i));
+      // 2026-12-07 (speed pass): on Save-Data or a 2g/3g link, don't pull the other ~600 KB of cars
+      // in the background (it competes with the product images the visitor is scrolling to). Only the
+      // next slide is warmed; show() hydrates one ahead, and the rotation skips slides not yet loaded.
+      const conn = navigator.connection || {};
+      const slowLink = conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || '');
+      const warm = () => (slowLink ? hydrate(1) : figs.forEach((_, i) => hydrate(i)));
       const soon = () => (window.requestIdleCallback
         ? requestIdleCallback(warm, { timeout: 3000 })
         : setTimeout(warm, 800));

@@ -206,7 +206,9 @@ function renderServiceCollage(collage, labels) {
         'srcset="' + encodeHtmlSvc(collage) + '-sm.webp 960w, ' + encodeHtmlSvc(collage) + '.webp 1920w" ' +
         // Edge to edge at every width, so the picture IS the viewport.
         'sizes="100vw" ' +
-        'alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" />';
+        // fetchpriority=low (2026-12-07): the 368 KB collage sits right under the hero, so lazy-loading
+        // fetched it at once and it fought the LCP car and the catalog requests on a cold load.
+        'alt="' + encodeHtmlSvc(ALT) + '" loading="lazy" decoding="async" fetchpriority="low" />';
 
   // PHONE VERSION: the owner supplied a separate portrait 2x2 collage for
   // narrow screens (img/services/collage-phone*.jpg). Same breakpoint as the

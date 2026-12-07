@@ -161,6 +161,16 @@
     function oneDone() { if (--left <= 0) reveal(); }
     root.classList.add('ge-css-wait');
     setTimeout(reveal, 4000);
+    // 2026-12-07 (speed pass): the nine scripts are otherwise only requested by the loader at the very
+    // end of <body>, i.e. after the whole 122 KB document has been parsed. Preloading them from here
+    // starts those downloads alongside the stylesheets. The hrefs MUST match the loader at the end of
+    // <body> exactly (same ?v=, same -float1 suffix on 08-hero) or the preload is wasted.
+    ['01-config-data','02-catalog-render','03-product-cart-checkout','04-i18n-order','05-accounts','06-features','07-subscribe','08-hero','09-services'].forEach(function(f) {
+      var p = document.createElement('link');
+      p.rel = 'preload'; p.as = 'script';
+      p.href = 'code/js/' + f + '.js?v=' + v + (f === '08-hero' ? '-float1' : '');
+      document.head.appendChild(p);
+    });
     sheets.forEach(function(f) {
       var l = document.createElement('link');
       l.rel = 'stylesheet';
