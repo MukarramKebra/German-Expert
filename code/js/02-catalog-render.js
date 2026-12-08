@@ -151,7 +151,15 @@ function _pushCatUrl(cat) {
   try {
     const target = (cat && cat !== 'all' && SEO_CAT_DIRS.indexOf(cat) !== -1) ? '/' + cat + '/' : '/';
     if (location.pathname !== target) history.pushState({ geCat: cat || 'all' }, '', target);
+    _syncCatTitle(cat);
   } catch (e) { /* file:// or sandboxed frame - the filter still works */ }
+}
+// Keeps the tab title in step with the address (the page may have opened on another category).
+function _syncCatTitle(cat) {
+  if (window._geHomeTitle === undefined) window._geHomeTitle = (window.GE_BOOT_CAT ? 'Alamdar Auto Spare Parts Co. Kuwait | Genuine European Car Parts' : document.title);
+  const pill = (cat && cat !== 'all') ? document.querySelector('.pill[data-filter="' + cat + '"]') : null;
+  if (pill) document.title = pill.textContent.trim() + ' in Kuwait | Alamdar Auto Spare Parts';
+  else if (window._geHomeTitle) document.title = window._geHomeTitle;
 }
 // Back/Forward between category URLs re-applies that category (the product
 // popup has its own handler in 03-product-cart-checkout.js).
@@ -163,6 +171,7 @@ window.addEventListener('popstate', function() {
   activeFilter = c;
   activeSubFilter = 'all';
   syncCatNav(c);
+  _syncCatTitle(c);
   const si = document.getElementById('searchInput');
   if (si) si.value = '';
   _switchCategoryWithLoading();
