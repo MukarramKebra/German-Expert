@@ -6,7 +6,8 @@
  *
  *   make/<make>.html            one per car make        ("BMW spare parts in Kuwait")
  *   make/<make>-<model>.html    one per model           ("BMW 3 Series spare parts in Kuwait")
- *   category/<slug>.html        one per part category   ("Brake parts in Kuwait")
+ *   <slug>/index.html           one per part category   ("Brake parts in Kuwait") - a copy of the STOREFRONT
+ *                               (index.html) opened on that category, see categoryShell()
  *
  * The make -> model -> generation data is the old alamdar-auto.com category
  * tree (scripts/data/vehicle-tree.json). The pages carry real, visible copy,
@@ -53,7 +54,7 @@ const GROUP = (name) => TREE.partGroups.find((g) => g.name === name);
 const catItems = (c) => c.items.concat(...c.groups.map((n) => (GROUP(n) || { items: [] }).items));
 
 module.exports = function buildLandingPages(ctx) {
-  const { SITE_BASE, products, wa, esc, clip, slugify } = ctx;
+  const { SITE_BASE, products, wa, esc, clip, slugify, indexHtml } = ctx;
   const pages = [];
   const waLink = (text) => 'https://wa.me/' + wa + '?text=' + encodeURIComponent(text);
   const jsonld = (o) => JSON.stringify(o);
@@ -61,13 +62,13 @@ module.exports = function buildLandingPages(ctx) {
   const makeUrl = (m) => SITE_BASE + 'make/' + m.slug + '.html';
   const modelSlug = (m, md) => m.slug + '-' + slugify(md.name);
   const modelUrl = (m, md) => SITE_BASE + 'make/' + modelSlug(m, md) + '.html';
-  const catUrl = (c) => SITE_BASE + 'category/' + c.slug + '.html';
+  const catUrl = (c) => SITE_BASE + c.slug + '/';
 
   const fitsMake = (p, m) => (p.makes || []).indexOf(m.fitSlug || m.slug) !== -1;
   const productList = (list, heading) => {
     if (!list.length) return '';
     return `<section class="blk"><h2>${esc(heading)}</h2><ul class="plist">${list.slice(0, 24).map((p) =>
-      `<li><a href="../product/${esc(p.slug)}.html">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
+      `<li><a href="../${esc(p.catDir)}/${esc(p.slug)}.html">${esc(p.name)}</a><span>${esc(p.sku)}</span></li>`).join('')}</ul></section>`;
   };
 
   function shell(o) {
@@ -155,7 +156,7 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   }
 
   const home = ['Home', SITE_BASE];
-  const catLinks = (rel) => CATEGORIES.map((c) => `<li><a href="${rel}category/${c.slug}.html">${esc(c.label)}</a></li>`).join('');
+  const catLinks = (rel) => CATEGORIES.map((c) => `<li><a href="${rel}${c.slug}/">${esc(c.label)}</a></li>`).join('');
   const faqCommon = (what) => [
     ['How do I make sure I get the right part for my ' + what + '?',
       'Send us your chassis (VIN) number or a photo of the old part on WhatsApp at +965 9001 0345 and we will match the exact part number for your ' + what + ' before you buy.'],
@@ -225,25 +226,79 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
   }
 
   // ── category pages ────────────────────────────────────────────────────────
+  // /<slug>/ is the real storefront (a copy of index.html) opened on that category,
+  // so a visitor gets the shop - search, cards, enquiry buttons - at a clean URL,
+  // plus the SEO copy below. <base href="/"> lets every relative URL in the
+  // storefront (code/, img/, the JS's own strings) keep working one folder deep;
+  // in-page "#x" links are handled by the click handler in code/js/06-features.js.
+  function categoryShell(c, list, opts) {
+    if (!indexHtml) throw new Error('landing-pages: ctx.indexHtml is required for category pages');
+    let h = indexHtml;
+    const url = SITE_BASE + c.slug + '/';
+    const title = clip(opts.title, 65);
+    const desc = clip(opts.desc, 158);
+    const r = (re, to, what) => { if (!re.test(h)) throw new Error('category shell: ' + what + ' not found in index.html'); h = h.replace(re, () => to); };
+    r(/<head>/, '<head>\n  <base href="/" />\n  <script>window.GE_BOOT_CAT=' + JSON.stringify(opts.boot) + ';</script>', '<head>');
+    r(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + '</title>', 'title');
+    r(/<meta name="description" content="[^"]*"/, '<meta name="description" content="' + esc(desc) + '"', 'description');
+    r(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="' + esc(title) + '"', 'og:title');
+    r(/<meta property="og:description" content="[^"]*"/, '<meta property="og:description" content="' + esc(desc) + '"', 'og:description');
+    r(/<meta property="og:url" content="[^"]*"/, '<meta property="og:url" content="' + esc(url) + '"', 'og:url');
+    r(/<meta name="twitter:title" content="[^"]*"/, '<meta name="twitter:title" content="' + esc(title) + '"', 'twitter:title');
+    r(/<meta name="twitter:description" content="[^"]*"/, '<meta name="twitter:description" content="' + esc(desc) + '"', 'twitter:description');
+    r(/<link rel="canonical" href="[^"]*"/, '<link rel="canonical" href="' + esc(url) + '"', 'canonical');
+    h = h.replace(/(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(")/g, (m, a, b) => a + esc(url) + b);
+    const faq = faqCommon('car');
+    const ld = [
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: opts.h1, description: desc, url, inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', name: 'Alamdar Auto Spare Parts Co. Kuwait', url: SITE_BASE } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_BASE },
+        { '@type': 'ListItem', position: 2, name: c.label, item: url } ] },
+      { '@context': 'https://schema.org', '@type': 'FAQPage',
+        mainEntity: faq.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) }
+    ].map((o) => '<script type="application/ld+json">' + jsonld(o) + '</script>').join('\n  ');
+    r(/<\/head>/, '  ' + ld + '\n</head>', '</head>');
+    if (opts.noindex) h = h.replace('<base href="/" />', '<base href="/" />\n  <meta name="robots" content="noindex, follow" />');
+    const items = catItems(c);
+    const seo = '<section class="container" id="catSeo" style="max-width:960px;margin:0 auto;padding:36px 20px;line-height:1.65;color:#374151">' +
+      '<h2 style="font-size:22px;margin:0 0 10px;color:#1a1a1a">' + esc(opts.h1) + '</h2>' +
+      '<p lang="ar" dir="rtl" style="margin:0 0 10px;color:#6b7280">' + esc(c.ar) + ' في الكويت — علمدار لقطع غيار السيارات</p>' +
+      '<p>' + esc(c.blurb) + ' Available from Alamdar Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait — send us your car and chassis number and we will find the right part.</p>' +
+      (items.length ? '<p><strong>What we supply:</strong> ' + items.map(esc).join(', ') + '.</p>' : '') +
+      (list.length ? '<h3 style="font-size:17px;margin:18px 0 6px;color:#1a1a1a">' + esc(c.label) + ' in our catalogue</h3><ul style="margin:0;padding-left:20px">' +
+        list.slice(0, 60).map((p) => '<li><a href="' + esc(p.catDir) + '/' + esc(p.slug) + '.html">' + esc(p.name) + '</a></li>').join('') + '</ul>' : '') +
+      '<h3 style="font-size:17px;margin:18px 0 6px;color:#1a1a1a">Common questions</h3>' +
+      faq.map((f) => '<details style="border-top:1px solid #e5e7eb;padding:10px 0"><summary style="cursor:pointer;font-weight:700">' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('') +
+      '</section>\n  ';
+    if ((h.match(/<\/main>/g) || []).length !== 1) throw new Error('category shell: expected exactly one </main>');
+    h = h.replace('</main>', () => seo + '</main>');
+    return h;
+  }
+
   for (const c of CATEGORIES) {
     const items = catItems(c);
-    const list = products.filter((p) => p.category === c.slug);
+    const list = products.filter((p) => p.catDir === c.slug);
     pages.push({
-      rel: 'category/' + c.slug + '.html', priority: '0.7', changefreq: 'weekly',
-      html: shell({
-        url: catUrl(c),
-        title: clip(`${c.label} in Kuwait | Alamdar Auto Spare Parts`, 65),
-        desc: clip(`${c.label} for German and European cars in Kuwait — ${c.blurb}`, 158),
-        keywords: [`${c.label} Kuwait`, `${c.label.toLowerCase()} for German cars Kuwait`, 'European auto parts Kuwait', 'auto spare parts Kuwait', 'Shuwaikh industrial area'].concat(items.slice(0, 6).map((i) => `${i} Kuwait`)).concat([`${c.ar} الكويت`]).join(', '),
-        h1: `${c.label} in Kuwait`,
-        ar: `${c.ar} في الكويت — علمدار لقطع غيار السيارات`,
-        lead: esc(c.blurb) + ' Available from Alamdar Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait — send us your car and chassis number and we will find the right part.',
-        waText: `Hi, I need ${c.label.toLowerCase()} for my car`,
-        crumbs: [home, [c.label, catUrl(c)]],
-        faq: faqCommon('car'),
-        body: (items.length ? `<section class="blk"><h2>What we supply</h2><ul class="chips">${items.map((i) => `<li><span>${esc(i)}</span></li>`).join('')}</ul></section>` : '') +
-          productList(list, `${c.label} in our catalogue`) +
-          `<section class="blk"><h2>Shop by car make</h2><ul class="chips">${makes.map((m) => `<li><a href="../make/${m.slug}.html">${esc(m.label)}</a></li>`).join('')}</ul></section>`
+      rel: c.slug + '/index.html', loc: c.slug + '/', priority: '0.7', changefreq: 'weekly',
+      html: categoryShell(c, list, {
+        boot: c.slug,
+        h1: c.label + ' in Kuwait',
+        title: c.label + ' in Kuwait | Alamdar Auto Spare Parts',
+        desc: c.label + ' for German and European cars in Kuwait — ' + c.blurb
+      })
+    });
+  }
+  // Products in admin-made categories live under /parts/. The page is the whole shop, so it is
+  // kept out of the index and the sitemap (it would only duplicate the home page).
+  if (products.some((p) => p.catDir === 'parts')) {
+    const pc = { slug: 'parts', label: 'Auto parts', ar: 'قطع غيار السيارات', groups: [], items: [], blurb: 'German and European car spare parts.' };
+    pages.push({
+      rel: 'parts/index.html', loc: null, priority: '0.1', changefreq: 'weekly',
+      html: categoryShell(pc, products.filter((p) => p.catDir === 'parts'), {
+        boot: 'all', noindex: true, h1: 'Auto parts in Kuwait',
+        title: 'Auto parts in Kuwait | Alamdar Auto Spare Parts',
+        desc: 'German and European car spare parts from Alamdar Auto Spare Parts Co., Shuwaikh Industrial Area, Kuwait.'
       })
     });
   }

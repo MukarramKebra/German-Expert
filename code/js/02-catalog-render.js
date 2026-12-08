@@ -127,6 +127,47 @@ function productSlug(p) {
   return (seoSlugify(p.name) || 'product') + '-' + p.id;
 }
 
+// ── CLEAN CATEGORY URLS (2026-12-08) ───────────────────────────────────────
+// A category lives at /<category>/ and a product at /<category>/<slug>.html.
+// scripts/generate-product-pages.js writes those files; SEO_CAT_DIRS and
+// seoCatDir() MIRROR its CAT_DIRS / catDirOf() - change both together.
+// Products whose category is not one of these (admin-made categories) live
+// under /parts/.
+const SEO_CAT_DIRS = ['engine', 'brakes', 'suspension', 'filters', 'electrical', 'cooling',
+  'oils-fluids', 'transmission', 'exhaust', 'body-lights', 'accessories'];
+function seoCatDir(p) {
+  const c = String((p && p.category) || '').toLowerCase().replace(/[\s_]+/g, '-');
+  return SEO_CAT_DIRS.indexOf(c) !== -1 ? c : 'parts';
+}
+// Category the current address points at ('all' on the home page). The static
+// /<category>/ pages are copies of this storefront with window.GE_BOOT_CAT set.
+function _catFromPath() {
+  const m = location.pathname.replace(/\/index\.html$/, '/').match(/^\/([a-z0-9-]+)\/$/);
+  return (m && SEO_CAT_DIRS.indexOf(m[1]) !== -1) ? m[1] : 'all';
+}
+// Puts the category in the address bar without reloading. Unknown (admin-made)
+// categories have no page of their own, so the bar goes back to "/".
+function _pushCatUrl(cat) {
+  try {
+    const target = (cat && cat !== 'all' && SEO_CAT_DIRS.indexOf(cat) !== -1) ? '/' + cat + '/' : '/';
+    if (location.pathname !== target) history.pushState({ geCat: cat || 'all' }, '', target);
+  } catch (e) { /* file:// or sandboxed frame - the filter still works */ }
+}
+// Back/Forward between category URLs re-applies that category (the product
+// popup has its own handler in 03-product-cart-checkout.js).
+window.addEventListener('popstate', function() {
+  const ov = document.getElementById('prodOverlay');
+  if (ov && ov.classList.contains('open')) return;
+  const c = _catFromPath();
+  if (c === activeFilter) return;
+  activeFilter = c;
+  activeSubFilter = 'all';
+  syncCatNav(c);
+  const si = document.getElementById('searchInput');
+  if (si) si.value = '';
+  _switchCategoryWithLoading();
+});
+
 // ── CATEGORY RENAMES (from admin's category editor) ────────────────────────
 // Patches the static category pill/tile text already in the page instead of
 // generating that markup from JS — the labels only change when an admin
@@ -164,7 +205,7 @@ function applyCustomVisibleCats(list, fetchImages) {
       b.dataset.filter = c.slug;
       b.dataset.custom = '1';
       b.textContent = c.label;
-      b.addEventListener('click', function() { activeFilter = c.slug; syncCatNav(activeFilter); renderProducts(); });
+      b.addEventListener('click', function() { activeFilter = c.slug; syncCatNav(activeFilter); _pushCatUrl(activeFilter); renderProducts(); });
       pills.appendChild(b);
     }
     if (grid && !grid.querySelector('.cat-card[data-cat="' + c.slug + '"]')) {
@@ -574,6 +615,7 @@ function jumpCat(cat) {
   activeFilter = cat;
   activeSubFilter = 'all';
   syncCatNav(cat);
+  _pushCatUrl(cat);
   document.getElementById('searchInput').value = '';
   _switchCategoryWithLoading();
 }
@@ -582,6 +624,7 @@ function filterProducts(category) {
   activeFilter = category;
   activeSubFilter = 'all';
   syncCatNav(category);
+  _pushCatUrl(category);
   document.getElementById('searchInput').value = '';
   _switchCategoryWithLoading();
 }
@@ -1321,7 +1364,7 @@ function _productCardHTML(p) {
           <p>${pDesc}</p>
           <!-- Kept in the DOM (visually hidden, not removed) so Google can still
                discover/crawl the per-product SEO pages via this internal link. -->
-          <a class="pc-details" href="product/${productSlug(p)}.html" onclick="event.stopPropagation()" style="display:none;font-size:11px;font-weight:700;color:var(--orange);text-decoration:none;margin:2px 0 6px">${isAr ? 'عرض التفاصيل ←' : 'View details →'}</a>
+          <a class="pc-details" href="${seoCatDir(p)}/${productSlug(p)}.html" onclick="event.stopPropagation()" style="display:none;font-size:11px;font-weight:700;color:var(--orange);text-decoration:none;margin:2px 0 6px">${isAr ? 'عرض التفاصيل ←' : 'View details →'}</a>
           ${(getVariants(p.id).length) ? `
           <select class="card-variant-sel" id="cardVarSel${p.id}" onclick="event.stopPropagation()" onchange="event.stopPropagation();cardVariantChange(${p.id},this)">
             ${getVariants(p.id).map((v, i) => `<option value="${i}">${v.label}${(hasVisiblePrice(p) && v.price > 0 && v.price !== p.price) ? ' — ' + fmtPrice(v.price) : ''}</option>`).join('')}
@@ -1380,7 +1423,7 @@ function _renderSeoProductLinks() {
   const all = getAllProducts();
   if (!all || !all.length) return;
   box.innerHTML = all.map(function(p) {
-    return '<a href="product/' + productSlug(p) + '.html">' +
+    return '<a href="' + seoCatDir(p) + '/' + productSlug(p) + '.html">' +
            String(p.name || '').replace(/</g, '&lt;') + '</a>';
   }).join('');
 }

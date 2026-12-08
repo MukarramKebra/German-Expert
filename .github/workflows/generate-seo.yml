@@ -1,6 +1,6 @@
 name: Generate product SEO pages
 
-# Rebuilds /product/*.html and sitemap.xml from the live Supabase catalog and
+# Rebuilds the product pages (/<category>/<slug>.html), the /<category>/ shop pages, /make/ pages and sitemap.xml from the live Supabase catalog and
 # commits any changes back to main. Runs on every push to main (so a code or
 # template change regenerates immediately) and once daily (so new/edited/removed
 # products in Supabase are reflected without anyone touching the repo).
@@ -15,6 +15,18 @@ on:
       - 'product/**'
       - 'make/**'
       - 'category/**'
+      - 'engine/**'
+      - 'brakes/**'
+      - 'suspension/**'
+      - 'filters/**'
+      - 'electrical/**'
+      - 'cooling/**'
+      - 'oils-fluids/**'
+      - 'transmission/**'
+      - 'exhaust/**'
+      - 'body-lights/**'
+      - 'accessories/**'
+      - 'parts/**'
       - 'sitemap.xml'
   schedule:
     - cron: '17 3 * * *'   # daily at 03:17 UTC
@@ -48,7 +60,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # product/ may not exist yet while the catalog is empty
-          for p in product make category sitemap.xml sitemap-manifest.json; do [ -e "$p" ] && git add "$p"; done
+          for p in product make category engine brakes suspension filters electrical cooling oils-fluids transmission exhaust body-lights accessories parts sitemap.xml sitemap-manifest.json; do [ -e "$p" ] && git add "$p"; done
           if git diff --cached --quiet; then
             echo "No SEO changes to commit."
           else

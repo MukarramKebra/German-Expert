@@ -240,7 +240,11 @@ function openProduct(id, _fromHistory) {
   // to the Google result you arrived from) instead of just closing the
   // product view.
   if (!_fromHistory) {
-    history.pushState({ pmOpen: true, id: id }, '', '#product-' + id);
+    // /<category>/<slug>.html - the same address as the static page generated for
+    // this product, so a refreshed or shared link lands on a real page.
+    var _url = '#product-' + id;
+    try { _url = '/' + seoCatDir(p) + '/' + productSlug(p) + '.html'; } catch (e) {}
+    history.pushState({ pmOpen: true, id: id }, '', _url);
   }
 }
 
@@ -773,6 +777,7 @@ document.querySelectorAll('.pill:not([data-custom])').forEach(pill => {
   pill.addEventListener('click', () => {
     activeFilter = pill.dataset.filter;
     syncCatNav(activeFilter);
+    if (typeof _pushCatUrl === 'function') _pushCatUrl(activeFilter);
     renderProducts();
   });
 });

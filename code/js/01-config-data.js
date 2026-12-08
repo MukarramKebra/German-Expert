@@ -118,6 +118,8 @@ const WISHLIST_ENABLED = false;
 // index.html for crawlers that don't run JS — this lets the owner edit them
 // from admin without touching code or redeploying.
 (async function applySEOSettings() {
+  // /<category>/ pages carry their own title + description; the home-page SEO row must not overwrite them.
+  if (window.GE_BOOT_CAT) return;
   try {
     const SB_URL_CHK = GE_SB_URL;
     const SB_KEY_CHK = GE_SB_KEY;
@@ -504,6 +506,21 @@ async function loadSBData() {
     // before it did.
     window._catalogReady = true;
     renderProducts();
+    // A /<category>/ page opens at the product grid, not at the hero. Once only; the
+    // second call lands after late-loading images above have settled.
+    if (window.GE_BOOT_CAT && !window._bootCatScrolled) {
+      window._bootCatScrolled = true;
+      if (typeof syncCatNav === 'function') syncCatNav(activeFilter);
+      if (typeof scrollToProducts === 'function') {
+        var _touched = false;
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function(ev) {
+          window.addEventListener(ev, function() { _touched = true; }, { once: true, passive: true });
+        });
+        scrollToProducts();
+        // Images above the grid keep loading and push it down; re-aim until the visitor takes over.
+        [700, 1800].forEach(function(ms) { setTimeout(function() { if (!_touched) scrollToProducts(); }, ms); });
+      }
+    }
     // The grid only renders its first batch now, so the crawlable per-product
     // links that used to come from every card are built separately, once, into
     // a display:none list (see _renderSeoProductLinks in js/02-catalog-render.js).
@@ -836,6 +853,8 @@ var _AR_CATS = {
 };
 
 let cart = [];
-let activeFilter = 'all';
+// The static /<category>/ pages (scripts/generate-product-pages.js) are copies of
+// index.html that set window.GE_BOOT_CAT in <head>, so they open already filtered.
+let activeFilter = (window.GE_BOOT_CAT && window.GE_BOOT_CAT !== 'all') ? window.GE_BOOT_CAT : 'all';
 let activeSubFilter = 'all';
 let activeMake = 'all';   // car-make filter from the Shop-by-Make row ('all' = any)

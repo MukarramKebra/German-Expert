@@ -31,6 +31,14 @@ const path = require('path');
 const crypto = require('crypto');
 const buildLandingPages = require('./landing-pages');
 
+// Clean URLs: /<category>/ (the shop opened on that category) and /<category>/<slug>.html (the
+// product page). Products whose category is not one of the shop's eleven (admin-made categories)
+// go under /parts/. MIRRORED by SEO_CAT_DIRS / seoCatDir() in code/js/02-catalog-render.js.
+const CAT_DIRS = buildLandingPages.CATEGORIES.map((c) => c.slug);
+const catDirOf = (category) => (CAT_DIRS.indexOf(category) !== -1 ? category : 'parts');
+// Every directory this script owns and wipes on each run. Nothing else is ever deleted.
+const GENERATED_DIRS = CAT_DIRS.concat(['parts', 'make', 'category', 'product']);
+
 const ROOT = path.resolve(__dirname, '..');
 // SEO_OUT redirects output to a scratch dir for local testing; unset in
 // production, where pages are written into the repo for GitHub Pages to serve.
@@ -210,7 +218,7 @@ function markDuplicateTitles(products) {
 
 // ── Page template ───────────────────────────────────────────────────────────
 function renderPage(p) {
-  const url = SITE_BASE + 'product/' + p.slug + '.html';
+  const url = SITE_BASE + p.catDir + '/' + p.slug + '.html';
   const brandTxt = (p.brand && p.brand !== 'Generic') ? p.brand : '';
   const catTxt = (p.category || '').replace(/-/g, ' ');
   const titleName = brandTxt ? p.name + ' — ' + brandTxt : p.name;
@@ -345,7 +353,7 @@ function renderPage(p) {
     <a href="../"><img src="../logo.jpg" alt="Alamdar Auto" style="height:44px;border-radius:50%" /></a>
   </header>
   <main>
-    <nav class="crumb"><a href="../">Home</a> &rsaquo; ${esc(catTxt || 'Products')} &rsaquo; ${esc(clip(p.name, 40))}</nav>
+    <nav class="crumb"><a href="../">Home</a> &rsaquo; <a href="../${esc(p.catDir)}/">${esc(catTxt || 'Products')}</a> &rsaquo; ${esc(clip(p.name, 40))}</nav>
     <div class="p-wrap">
       ${imgHtml}
       <div class="p-info">
@@ -394,16 +402,33 @@ function renderSitemap(products, landing) {
   // make / model / category landing pages (scripts/landing-pages.js). No
   // lastmod: they only change when the vehicle tree or catalog does.
   for (const pg of (landing || [])) {
+    const loc = pg.loc === undefined ? pg.rel : pg.loc;   // make/ pages: the file path IS the URL
+    if (!loc) continue;                                    // noindex pages (e.g. /parts/) stay out of the sitemap
     urls.push(
-      `  <url>\n    <loc>${SITE_BASE}${pg.rel}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
+      `  <url>\n    <loc>${SITE_BASE}${loc}</loc>\n    <changefreq>${pg.changefreq}</changefreq>\n    <priority>${pg.priority}</priority>\n  </url>`
     );
   }
   for (const p of products) {
     urls.push(
-      `  <url>\n    <loc>${SITE_BASE}product/${p.slug}.html</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+      `  <url>\n    <loc>${SITE_BASE}${p.catDir}/${p.slug}.html</loc>\n    <lastmod>${p.lastmod || TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
     );
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+// A page for an address that moved. A 0-second meta refresh plus a canonical to the new address is
+// read by Google as a redirect (GitHub Pages cannot send a real 301), and people land on the new page at once.
+function redirectStub(absUrl, relUrl) {
+  return `<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8" />
+  <title>Moved | Alamdar Auto Spare Parts</title>
+  <link rel="canonical" href="${esc(absUrl)}" />
+  <meta http-equiv="refresh" content="0; url=${esc(relUrl)}" />
+  <meta name="robots" content="noindex, follow" />
+  <script>location.replace(${JSON.stringify(relUrl)} + location.search + location.hash);</script>
+</head><body><p>This page has moved to <a href="${esc(relUrl)}">${esc(absUrl)}</a>.</p></body></html>
+`;
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
@@ -442,6 +467,7 @@ async function main() {
 
     built.push({
       id, name, slug,
+      catDir: catDirOf((row.category || '').toLowerCase().replace(/[\s_]+/g, '-')),
       createdAt: row.created_at || null,
       brand: data.brandMap[String(id)] || row.brand || '',
       category: (row.category || '').toLowerCase().replace(/[\s_]+/g, '-'),
@@ -501,26 +527,39 @@ async function main() {
   // Wrapped because some mounts (e.g. the Cowork sandbox) block unlink; there,
   // we just overwrite in place — CI runs on a normal FS where this succeeds.
   markDuplicateTitles(built);
-  try { fs.rmSync(OUT_DIR, { recursive: true, force: true }); } catch (_) {}
+  // Wipe ONLY the directories this script generates, then rewrite them.
+  for (const d of GENERATED_DIRS) {
+    try { fs.rmSync(path.join(OUT_BASE, d), { recursive: true, force: true }); } catch (_) {}
+  }
+  // Product pages at /<category>/<slug>.html; the old /product/<slug>.html address stays alive as a
+  // redirect stub so links Google and customers already have keep working.
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const p of built) {
-    fs.writeFileSync(path.join(OUT_DIR, p.slug + '.html'), renderPage(p));
+    fs.mkdirSync(path.join(OUT_BASE, p.catDir), { recursive: true });
+    fs.writeFileSync(path.join(OUT_BASE, p.catDir, p.slug + '.html'), renderPage(p));
+    fs.writeFileSync(path.join(OUT_DIR, p.slug + '.html'), redirectStub(SITE_BASE + p.catDir + '/' + p.slug + '.html', '../' + p.catDir + '/' + p.slug + '.html'));
   }
-  // Landing pages: wipe + rewrite make/ and category/ the same way as product/.
+  // Landing pages: /<category>/ shells (the storefront opened on that category), /make/ pages, and
+  // the old /category/<slug>.html stubs.
   const cfgSrc = fs.readFileSync(path.join(ROOT, 'code', 'js', '01-config-data.js'), 'utf8');
   const waM = cfgSrc.match(/const\s+SHOP_WA\s*=\s*'(\d+)'/);
   if (!waM) throw new Error('Could not read SHOP_WA from code/js/01-config-data.js');
-  const landing = buildLandingPages({ SITE_BASE, products: built, wa: waM[1], esc, clip, slugify });
-  for (const d of ['make', 'category']) {
-    try { fs.rmSync(path.join(OUT_BASE, d), { recursive: true, force: true }); } catch (_) {}
-    fs.mkdirSync(path.join(OUT_BASE, d), { recursive: true });
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const landing = buildLandingPages({ SITE_BASE, products: built, wa: waM[1], esc, clip, slugify, indexHtml });
+  fs.mkdirSync(path.join(OUT_BASE, 'make'), { recursive: true });
+  fs.mkdirSync(path.join(OUT_BASE, 'category'), { recursive: true });
+  for (const pg of landing) {
+    fs.mkdirSync(path.dirname(path.join(OUT_BASE, pg.rel)), { recursive: true });
+    fs.writeFileSync(path.join(OUT_BASE, pg.rel), pg.html);
   }
-  for (const pg of landing) fs.writeFileSync(path.join(OUT_BASE, pg.rel), pg.html);
+  for (const c of buildLandingPages.CATEGORIES) {
+    fs.writeFileSync(path.join(OUT_BASE, 'category', c.slug + '.html'), redirectStub(SITE_BASE + c.slug + '/', '../' + c.slug + '/'));
+  }
   fs.writeFileSync(path.join(OUT_BASE, 'sitemap.xml'), renderSitemap(built, landing));
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(nextManifest, null, 2) + '\n');
 
   const bumped = built.filter((p) => p.lastmod === TODAY).length;
-  console.log(`Generated ${built.length} product pages into /product (skipped ${skipped}).`);
+  console.log(`Generated ${built.length} product pages into /<category>/ (+ /product/ redirect stubs; skipped ${skipped}).`);
   console.log(`Generated ${landing.length} landing pages into /make and /category.`);
   console.log(`Wrote sitemap.xml with ${built.length + landing.length + STATIC_PAGES.length + 1} URLs.`);
   console.log(`lastmod: ${bumped} bumped to ${TODAY}, ${built.length - bumped} reused from manifest.`);
