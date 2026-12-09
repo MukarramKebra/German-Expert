@@ -110,6 +110,7 @@ module.exports = function buildLandingPages(ctx) {
   <script type="application/ld+json">${jsonld(coll)}</script>
   <script type="application/ld+json">${jsonld(bc)}</script>
   <script type="application/ld+json">${jsonld(faq)}</script>
+${(o.extraLd || []).map((x) => '  <script type="application/ld+json">' + jsonld(x) + '</script>').join('\n')}
   <style>
     :root{--red:#c1121f;--ink:#1a1a1a;--mut:#6b7280;--line:#e5e7eb}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f6f7f9;line-height:1.65}
@@ -289,6 +290,71 @@ ${o.faq.map((f) => `      <details><summary>${esc(f[0])}</summary><p>${esc(f[1])
       })
     });
   }
+
+  // Garage / workshop page (owner, 2026-12-10: "when searching garage kuwait / كراج في الكويت
+  // the website should show up"). The shop's mechanics fit German cars - the same ten jobs as
+  // DEFAULT_SERVICES in code/js/09-services.js (English text copied from there, Arabic added).
+  // Only claims already made on the storefront: no prices, hours, delivery or pickup invented.
+  const GARAGE_URL = SITE_BASE + 'garage-kuwait/';
+  const GARAGE_SERVICES = [
+    ['Major Oil & Filter Service', 'تغيير الزيت والفلاتر', 'Genuine engine oil to your car\'s exact spec, new oil filter, fluid top-up and a service-light reset.'],
+    ['Brake Pads & Discs Replacement', 'تغيير تيل واقراص الفرامل', 'Pads, discs and wear sensors replaced with OEM-quality parts, then bedded in and road tested.'],
+    ['Computer Diagnostics & Fault Scan', 'فحص كمبيوتر السيارة', 'Full ECU scan on German-specific equipment - we read every module, explain the codes and quote the fix.'],
+    ['A/C Service & Gas Refill', 'صيانة المكيف وتعبئة الغاز', 'Leak test, compressor and condenser check, cabin filter and a full regas for proper Kuwait-summer cooling.'],
+    ['Suspension & Steering Repair', 'اصلاح التعليق والدركسون', 'Shock absorbers, control arms, bushes and links - the usual cure for knocks, clunks and uneven tyre wear.'],
+    ['Timing Chain & Belt Replacement', 'تغيير سلسلة وسير التايمن', 'Chains, guides, tensioners and water pumps on Mercedes, BMW, Audi and VW engines, done to factory torque specs.'],
+    ['Battery & Electrical Repair', 'البطارية وكهرباء السيارة', 'Battery test and replacement with coding/registration, plus alternator, starter and wiring faults.'],
+    ['Gearbox & Transmission Service', 'صيانة الجير الاوتوماتيك', 'ATF flush with the correct fluid and filter/pan kit - the service most automatic German gearboxes never get.'],
+    ['Pre-Purchase Inspection', 'فحص السيارة قبل الشراء', 'Buying a used German car? We inspect it end to end and send you an honest report before you pay for it.'],
+    ['General Repair & Maintenance', 'صيانة واصلاح عام', 'Anything else your car needs - tell us the symptoms on WhatsApp and our mechanics will tell you what it takes.']
+  ];
+  const garageFaq = [
+    ['Is Alamdar Auto a garage in Kuwait?', 'Alamdar Auto is a German-car parts shop with its own workshop in Shuwaikh Industrial Area, Kuwait. Our mechanics service and repair Mercedes-Benz, BMW, Audi, Volkswagen, Porsche, MINI, Opel, Range Rover and Jaguar, and fit the parts we sell.'],
+    ['Which cars do you repair?', 'German and European cars - Mercedes-Benz, BMW, Audi, Volkswagen, Porsche, MINI, Opel, Range Rover and Jaguar. Tell us the model and year on WhatsApp and we will confirm the job.'],
+    ['How much does a service or repair cost?', 'It depends on the car and the job. Message us your car, the chassis (VIN) number and the symptoms on WhatsApp at +965 9001 0345 and we will confirm the price and a slot before you come.'],
+    ['Do I need to book?', 'Please message us on WhatsApp first so we can confirm the job, the parts and a time that suits you.'],
+    ['Where is the garage?', 'Alamdar Auto Spare Parts Co. is in Shuwaikh Industrial Area, Kuwait. Call +965 2482 7072 or message +965 9001 0345 on WhatsApp.'],
+    ['وين اقدر الاقي كراج سيارات المانية في الكويت؟', 'علمدار أوتو في منطقة الشويخ الصناعية، الكويت. ورشتنا تصلح وتصيّن مرسيدس وبي ام دبليو واودي وفولكس واجن وبورش ورنج روفر وجاكوار، وتركب القطع اللي نبيعها. تواصل معنا واتساب على 96590010345.'],
+    ['هل تركبون قطع الغيار في الكراج؟', 'نعم، ميكانيكيينا يركبون قطع الغيار الاصلية وبجودة الوكالة (OEM) على السيارات الالمانية. ارسل لنا نوع السيارة ورقم الشاصي واتساب ونأكد لك القطعة والسعر والموعد.']
+  ];
+  pages.push({
+    rel: 'garage-kuwait/index.html', loc: 'garage-kuwait/', priority: '0.9', changefreq: 'weekly',
+    html: shell({
+      url: GARAGE_URL,
+      title: clip('Garage in Kuwait | German Car Repair & Service | Alamdar Auto', 65),
+      desc: clip('German car garage in Kuwait - oil service, brakes, diagnostics, A/C, suspension, gearbox. Mercedes, BMW, Audi, VW, Porsche. Shuwaikh. كراج في الكويت', 158),
+      keywords: ['garage Kuwait', 'garage in Kuwait', 'car garage Kuwait', 'German car garage Kuwait', 'European car garage Kuwait', 'auto garage Kuwait', 'car workshop Kuwait', 'German car workshop Kuwait', 'car repair Kuwait', 'German car repair Kuwait', 'car service Kuwait', 'Mercedes garage Kuwait', 'BMW garage Kuwait', 'Audi garage Kuwait', 'Volkswagen garage Kuwait', 'Porsche garage Kuwait', 'Range Rover garage Kuwait', 'garage Shuwaikh', 'car workshop Shuwaikh', 'brake service Kuwait', 'oil change Kuwait', 'car diagnostics Kuwait', 'AC repair car Kuwait',
+        'كراج في الكويت', 'كراج سيارات الكويت', 'كراج سيارات المانية الكويت', 'كراج مرسيدس الكويت', 'كراج بي ام دبليو الكويت', 'كراج اودي الكويت', 'كراج فولكس واجن الكويت', 'كراج بورش الكويت', 'كراج رنج روفر الكويت', 'ورشة سيارات الكويت', 'ورشة سيارات المانية الكويت', 'ورشة الشويخ', 'كراج الشويخ', 'صيانة سيارات الكويت', 'صيانة سيارات المانية الكويت', 'تصليح سيارات الكويت', 'فحص كمبيوتر سيارات الكويت', 'تغيير زيت الكويت', 'تغيير تيل فرامل الكويت', 'صيانة مكيف سيارات الكويت', 'علمدار أوتو كراج'].join(', '),
+      h1: 'Garage in Kuwait for German Cars',
+      ar: 'كراج في الكويت للسيارات الالمانية - صيانة واصلاح مرسيدس وبي ام دبليو واودي وفولكس واجن وبورش - علمدار أوتو',
+      lead: 'Looking for a <strong>garage in Kuwait</strong> that knows German cars? The mechanics at Alamdar Auto Spare Parts Co. in Shuwaikh Industrial Area service and repair Mercedes-Benz, BMW, Audi, Volkswagen, Porsche, Range Rover and more - and fit genuine and OEM-quality parts from our own shelves. Message us the car and the problem and we will confirm the job, the price and a time.',
+      waText: 'Hi, I would like to book my car in at your garage',
+      crumbs: [home, ['Garage in Kuwait', GARAGE_URL]],
+      faq: garageFaq,
+      extraLd: [{
+        '@context': 'https://schema.org', '@type': ['AutoRepair', 'AutoPartsStore'],
+        name: 'Alamdar Auto Spare Parts Co. Kuwait', alternateName: ['Alamdar Auto', 'علمدار أوتو'], url: GARAGE_URL,
+        image: SITE_BASE + 'og-image.jpg', telephone: ['+965 9001 0345', '+965 2482 7072'], email: 'info@alamdar-auto.com',
+        areaServed: { '@type': 'Country', name: 'Kuwait' },
+        address: { '@type': 'PostalAddress', streetAddress: 'Shuwaikh Industrial Area', addressLocality: 'Kuwait', postalCode: '42415', addressCountry: 'KW' },
+        hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Garage and workshop services',
+          itemListElement: GARAGE_SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s[0], description: s[2] } })) }
+      }],
+      body:
+        '<section class="blk"><h2>Garage services for German cars</h2><ul class="plist">' +
+        GARAGE_SERVICES.map((s) => '<li style="display:block"><a>' + esc(s[0]) + '</a> <span lang="ar" dir="rtl">- ' + esc(s[1]) + '</span><br><span>' + esc(s[2]) + '</span></li>').join('') +
+        '</ul></section>' +
+        '<section class="blk"><h2>Cars our garage works on</h2><ul class="chips">' +
+        makes.map((m) => '<li><a href="../make/' + m.slug + '.html">' + esc(m.label) + '</a></li>').join('') +
+        '</ul><p>Need the part as well? Every make page lists what we supply for it.</p></section>' +
+        '<section class="blk" lang="ar" dir="rtl"><h2>كراج سيارات المانية في الكويت</h2>' +
+        '<p>علمدار أوتو كراج وقطع غيار للسيارات الالمانية في منطقة الشويخ الصناعية بالكويت. ميكانيكيينا متخصصين في مرسيدس وبي ام دبليو واودي وفولكس واجن وبورش ورنج روفر وجاكوار، ونركب القطع الاصلية وبجودة الوكالة اللي نبيعها.</p>' +
+        '<ul class="chips">' + GARAGE_SERVICES.map((s) => '<li><span>' + esc(s[1]) + '</span></li>').join('') + '</ul>' +
+        '<p>لحجز موعد ارسل لنا نوع السيارة ورقم الشاصي والعطل على الواتساب ونأكد لك السعر والموعد.</p></section>' +
+        '<section class="blk"><h2>Spare parts for your car</h2><ul class="chips">' + catLinks('../') + '</ul></section>'
+    })
+  });
+
   // Products in admin-made categories live under /parts/. The page is the whole shop, so it is
   // kept out of the index and the sitemap (it would only duplicate the home page).
   if (products.some((p) => p.catDir === 'parts')) {

@@ -14,6 +14,7 @@ on:
     paths-ignore:
       - 'product/**'
       - 'make/**'
+      - 'garage-kuwait/**'
       - 'category/**'
       - 'engine/**'
       - 'brakes/**'
@@ -60,7 +61,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # product/ may not exist yet while the catalog is empty
-          for p in product make category engine brakes suspension filters electrical cooling oils-fluids transmission exhaust body-lights accessories parts sitemap.xml sitemap-manifest.json; do [ -e "$p" ] && git add "$p"; done
+          for p in product make category garage-kuwait engine brakes suspension filters electrical cooling oils-fluids transmission exhaust body-lights accessories parts sitemap.xml sitemap-manifest.json; do [ -e "$p" ] && git add "$p"; done
           if git diff --cached --quiet; then
             echo "No SEO changes to commit."
           else
