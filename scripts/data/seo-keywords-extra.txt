@@ -240,3 +240,274 @@ Opel Astra parts Kuwait
 قطع غيار لكزس RX الكويت
 قطع غيار ميني كوبر الكويت
 قطع غيار اوبل الكويت
+
+# ===== Round 2 (2026-12-09, owner: "add 100 more Arabic + 100 more English SEO keywords") =====
+
+# --- AR: shop / German parts intent ---
+محل قطع غيار المانية الكويت
+افضل محل قطع غيار المانية في الكويت
+قطع غيار سيارات المانية اصلية الكويت
+قطع غيار سيارات اوروبية اصلية الكويت
+قطع غيار صناعة المانية الكويت
+قطع غيار اصلية وبديلة الكويت
+اسعار قطع غيار السيارات الالمانية في الكويت
+اين اشتري قطع غيار سيارات المانية في الكويت
+طلب قطع غيار سيارات عبر الواتساب الكويت
+استفسار عن سعر قطعة غيار الكويت
+علمدار لقطع الغيار الالمانية
+علمدار أوتو الشويخ
+محل قطع غيار الشويخ الصناعية
+قطع غيار سيارات قريب مني الكويت
+محل قطع غيار مرسيدس الكويت
+محل قطع غيار بي ام دبليو الكويت
+محل قطع غيار اودي الكويت
+محل قطع غيار فولكس واجن الكويت
+محل قطع غيار بورش الكويت
+محل قطع غيار رنج روفر الكويت
+محل قطع غيار ميني كوبر الكويت
+قطع غيار فيبي الكويت
+قطع غيار ليمفوردر الكويت
+قطع غيار ريمسا الكويت
+قطع غيار آي ترست الكويت
+
+# --- AR: makes (general) ---
+قطع غيار مرسيدس الكويت
+قطع غيار مرسيدس بنز الكويت
+قطع غيار بي ام دبليو الكويت
+قطع غيار اودي الكويت
+قطع غيار فولكس واجن الكويت
+قطع غيار بورش الكويت
+قطع غيار ميني الكويت
+قطع غيار رنج روفر الكويت
+قطع غيار لاند روفر الكويت
+قطع غيار جاكوار الكويت
+
+# --- AR: more models ---
+قطع غيار مرسيدس جي ال اس الكويت
+قطع غيار مرسيدس سي ال اس الكويت
+قطع غيار مرسيدس اي 300 الكويت
+قطع غيار مرسيدس اس 500 الكويت
+قطع غيار بي ام دبليو اكس 1 الكويت
+قطع غيار بي ام دبليو اكس 3 الكويت
+قطع غيار بي ام دبليو اكس 7 الكويت
+قطع غيار بي ام دبليو الفئة الرابعة الكويت
+قطع غيار اودي A5 الكويت
+قطع غيار اودي Q3 الكويت
+قطع غيار اودي Q5 الكويت
+قطع غيار اودي Q8 الكويت
+قطع غيار فولكس واجن جيتا الكويت
+قطع غيار فولكس واجن ارتيون الكويت
+قطع غيار فولكس واجن بولو الكويت
+قطع غيار ميني كنتري مان الكويت
+قطع غيار اوبل انسيجنيا الكويت
+قطع غيار اوبل استرا الكويت
+
+# --- AR: engine / fuel / sensors ---
+حساس اكسجين سيارات الكويت
+حساس ABS سيارات الكويت
+حساس عمود الكرنك الكويت
+بخاخات بنزين سيارات الكويت
+طرمبة بنزين سيارات الكويت
+طرمبة زيت سيارات الكويت
+تيربو سيارات الكويت
+سلسلة تايمن سيارات الكويت
+سير تايمن سيارات الكويت
+سير مكينة سيارات الكويت
+جوان راس المكينة الكويت
+جوانات مكينة سيارات الكويت
+كراسي مكينة سيارات الكويت
+كراسي جير سيارات الكويت
+مانيفولد عادم الكويت
+كاتم صوت سيارات الكويت
+
+# --- AR: brakes / suspension / steering ---
+تيل فرامل امامي الكويت
+تيل فرامل خلفي الكويت
+سائل فرامل الكويت
+كالبر فرامل سيارات الكويت
+مساعدات امامية سيارات الكويت
+مساعدات خلفية سيارات الكويت
+مساعدات هواء مرسيدس الكويت
+مساعدات هواء رنج روفر الكويت
+بوشات مقصات سيارات الكويت
+مساعد شنطة سيارات الكويت
+طرمبة دركسون سيارات الكويت
+علبة دركسون سيارات الكويت
+عمود اكسل سيارات الكويت
+بلي عجلة سيارات المانية الكويت
+
+# --- AR: cooling / AC / oils ---
+مروحة رديتر سيارات الكويت
+خزان ماء رديتر الكويت
+ماء رديتر سيارات الكويت
+كندنسر مكيف سيارات الكويت
+مجفف مكيف سيارات الكويت
+زيت دركسون الكويت
+زيت مكينة 5W30 الكويت
+زيت مكينة 5W40 الكويت
+زيت مكينة 0W40 الكويت
+فلتر جير اوتوماتيك الكويت
+مكاترونيك جير سيارات الكويت
+طقم دبرياج سيارات الكويت
+
+# --- AR: body / lights / wipers ---
+صدام سيارات الكويت
+شبك امامي سيارات الكويت
+كبوت سيارات الكويت
+مرايا جانبية سيارات الكويت
+ستوب سيارات الكويت
+اضاءة امامية سيارات الكويت
+مساحات زجاج سيارات الكويت
+
+# --- AR: workshop / service ---
+ورشة سيارات المانية الكويت
+ورشة مرسيدس الكويت
+ورشة بي ام دبليو الكويت
+ورشة اودي الكويت
+صيانة سيارات المانية الكويت
+تغيير زيت سيارات المانية الكويت
+تغيير تيل فرامل سيارات المانية الكويت
+فحص كمبيوتر سيارات المانية الكويت
+
+# --- AR: areas ---
+قطع غيار سيارات الري الكويت
+قطع غيار سيارات خيطان
+قطع غيار سيارات صباح السالم
+قطع غيار سيارات الجليب
+قطع غيار سيارات الصليبية
+قطع غيار سيارات الدسمة
+قطع غيار سيارات كيفان
+قطع غيار سيارات مبارك الكبير
+قطع غيار سيارات ام الهيمان
+قطع غيار سيارات الرقعي
+
+# --- EN: shop / German parts intent ---
+German car parts shop Kuwait
+German auto parts supplier Kuwait
+German spare parts dealer Kuwait
+OEM quality German parts Kuwait
+Made in Germany car parts Kuwait
+European car spare parts Kuwait
+buy German car parts Kuwait
+German car parts price Kuwait
+German car parts online Kuwait
+parts for German cars Kuwait
+German car repair parts Kuwait
+German car maintenance parts Kuwait
+car parts near me Kuwait
+auto spare parts near me Kuwait
+Shuwaikh auto spare parts shop
+Shuwaikh car parts store
+car parts price list Kuwait
+order car parts on WhatsApp Kuwait
+ask price car spare part Kuwait
+genuine Mercedes parts Kuwait
+genuine BMW parts Kuwait
+genuine Audi parts Kuwait
+genuine Volkswagen parts Kuwait
+genuine Porsche parts Kuwait
+quality replacement parts German cars Kuwait
+
+# --- EN: makes (general) ---
+Mercedes-Benz spare parts Kuwait
+BMW spare parts Kuwait
+Audi spare parts Kuwait
+Volkswagen spare parts Kuwait
+Porsche spare parts Kuwait
+MINI spare parts Kuwait
+Opel spare parts Kuwait
+Land Rover spare parts Kuwait
+Range Rover spare parts Kuwait
+Jaguar spare parts Kuwait
+
+# --- EN: more models ---
+Mercedes GLS parts Kuwait
+Mercedes GLA parts Kuwait
+Mercedes CLS parts Kuwait
+Mercedes E300 parts Kuwait
+BMW X1 parts Kuwait
+BMW X7 parts Kuwait
+BMW 1 Series parts Kuwait
+BMW 4 Series parts Kuwait
+Audi A5 parts Kuwait
+Audi Q3 parts Kuwait
+Audi Q8 parts Kuwait
+Volkswagen Jetta parts Kuwait
+Volkswagen Arteon parts Kuwait
+MINI Countryman parts Kuwait
+Opel Insignia parts Kuwait
+
+# --- EN: engine / fuel / sensors ---
+oxygen sensor Kuwait
+ABS sensor Kuwait
+crankshaft sensor Kuwait
+camshaft sensor Kuwait
+MAF sensor Kuwait
+turbocharger Kuwait
+fuel injector Kuwait
+fuel pump Kuwait
+oil pump Kuwait
+timing chain kit Kuwait
+timing belt Kuwait
+serpentine belt Kuwait
+head gasket Kuwait
+valve cover gasket Kuwait
+engine mount Kuwait
+gearbox mount Kuwait
+throttle body Kuwait
+intake manifold Kuwait
+exhaust manifold Kuwait
+catalytic converter Kuwait
+muffler Kuwait
+
+# --- EN: brakes / suspension / steering / drivetrain ---
+brake caliper Kuwait
+brake fluid Kuwait
+brake sensor Kuwait
+front brake pads Kuwait
+rear brake pads Kuwait
+stabilizer link Kuwait
+control arm bushing Kuwait
+air suspension Kuwait
+airmatic shock Mercedes Kuwait
+air spring Kuwait
+power steering pump Kuwait
+steering rack Kuwait
+drive shaft Kuwait
+CV joint Kuwait
+wheel hub Kuwait
+clutch kit Kuwait
+flywheel Kuwait
+mechatronic gearbox Kuwait
+
+# --- EN: cooling / AC / oils ---
+radiator fan Kuwait
+expansion tank Kuwait
+coolant Kuwait
+AC condenser Kuwait
+AC dryer Kuwait
+automatic transmission fluid Kuwait
+5W30 engine oil Kuwait
+5W40 engine oil Kuwait
+0W40 engine oil Kuwait
+synthetic engine oil Kuwait
+
+# --- EN: body / lights / wipers ---
+bumper Kuwait
+front grille Kuwait
+car hood Kuwait
+side mirror Kuwait
+LED headlight Kuwait
+xenon headlight Kuwait
+fog lamp Kuwait
+wiper blades Kuwait
+
+# --- EN: workshop / service ---
+German car workshop Kuwait
+Mercedes workshop Kuwait
+BMW workshop Kuwait
+Audi workshop Kuwait
+German car service Kuwait
+oil change German cars Kuwait
+brake service German cars Kuwait
+computer diagnostics German cars Kuwait
